@@ -1,0 +1,25 @@
+#!/bin/sh
+# POSIX compatibility shim for Orca's built-in OpenCode agent slot.
+# Only the bare version probe is answered locally; everything else is DevEco.
+set -eu
+
+if [ "$#" -eq 1 ] && { [ "$1" = "--version" ] || [ "$1" = "-v" ]; }; then
+  printf '%s\n' '1.18.31'
+  exit 0
+fi
+
+if [ -n "${DEVECO_CLI_PATH:-}" ]; then
+  cli=$DEVECO_CLI_PATH
+elif [ -x "${HOME:-}/.local/bin/deveco" ]; then
+  cli="${HOME}/.local/bin/deveco"
+else
+  cli=$(command -v deveco || true)
+fi
+
+if [ -z "${cli:-}" ] || [ ! -x "$cli" ]; then
+  printf '%s\n' 'orca-deveco: DevEco CLI not found. Set DEVECO_CLI_PATH to the deveco executable or add deveco to PATH.' >&2
+  exit 127
+fi
+
+exec "$cli" "$@"
+

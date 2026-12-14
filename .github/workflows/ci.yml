@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  windows-wrapper:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and test version probe
+        shell: pwsh
+        run: ./test/version-probe.test.ps1
+
+  posix-wrapper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check POSIX version probe
+        run: |
+          test "$(./bin/orca-deveco --version)" = "1.18.31"
+          test "$(./bin/orca-deveco -v)" = "1.18.31"
+
